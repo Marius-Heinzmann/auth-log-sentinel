@@ -64,8 +64,8 @@ python3 analyzer.py missing.log
 
 ## Current Limitations
 
-- Expects standard `sshd` log formatting where the IP address sits at position `-4` from the end of a split line.
-- `.log` files are ignored by `.gitignore` by default, so sample fixtures like `tests/sample_auth.log` require an explicit exception (e.g., `!tests/sample_auth.log`) or `git add -f`.
+- Extracts the first IPv4 match per `"Failed password"` line via regex (no strict octet-range validation or IPv6 support yet).
+- `.log` files are ignored by `.gitignore`, so sample fixtures like `tests/sample_auth.log` require an explicit exception (e.g., `!tests/sample_auth.log`) or `git add -f`.
 
 ## Roadmap
 
