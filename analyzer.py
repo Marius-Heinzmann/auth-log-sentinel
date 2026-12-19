@@ -1,9 +1,11 @@
 import argparse
 import sys
+import json 
 
 parser = argparse.ArgumentParser(description="Analyze auth log files.")
 parser.add_argument("logfile", help="Path to the auth log file")
 parser.add_argument("--threshold", type=int, default=3, help="Failed login alert threshold")
+parser.add_argument("--json", action="store_true", help="Output results as JSON")
 args = parser.parse_args()
 
 failed_counts = {}                                                               # Store IP addresses and their failed login counts          
@@ -19,11 +21,16 @@ try:
                 else:
                     failed_counts[ip] = 1
 
-    for ip, count in failed_counts.items():                                      # Print summary of failed login attempts per IP
-        if count >= args.threshold:
-            print(f"ALERT: {ip} has {count} failed login attempts!")
-        else:
-            print(f"Normal: {ip} has only {count} failed login attempt(s).")        
+
+    if args.json:
+        json_dump = {"threshold": args.threshold, "failed_counts": failed_counts}
+        print(json.dumps(json_dump, indent=2))
+    else:
+        for ip, count in failed_counts.items():                                      # Print summary of failed login attempts per IP
+            if count >= args.threshold:
+                print(f"ALERT: {ip} has {count} failed login attempts!")
+            else:
+                print(f"Normal: {ip} has only {count} failed login attempt(s).")        
 
 except FileNotFoundError:                                                        # Handle missing log file error
     print(f"Error: The file '{args.logfile}' was not found.")
