@@ -6,11 +6,12 @@ Built from scratch using only the Python standard library – no external depend
 
 ## Features
 
-- **Flexible log input:** Pass any log file path via command-line argument (`sys.argv[1]`).
+- **CLI argument parsing:** Pass any log file path via `logfile` and control behavior with `argparse` (`--help`, `--threshold`, `--json`).
 - **Failed login filtering:** Scans log entries line by line for `Failed password` events.
-- **IP extraction & counting:** Parses the source IP address from standard `sshd` log lines and tracks attempts per IP in a dictionary (`counts`).
-- **Threshold-based alerting:** Flags IPs that reach or exceed a configurable threshold (default: `threshold = 3`) and marks others as normal.
-- **Clean error handling:** Handles missing CLI arguments and nonexistent files using `sys.exit(1)` and `try/except FileNotFoundError` instead of crashing with a traceback.
+- **IP extraction & counting:** Parses the source IP address from standard `sshd` log lines and tracks attempts per IP in a dictionary (`failed_counts`).
+- **Threshold-based alerting:** Flags IPs that reach or exceed a configurable threshold (default: `3`) and marks others as normal.
+- **JSON output mode:** Optional `--json` flag outputs `threshold` and `failed_counts` as formatted JSON for automation and pipelines.
+- **Clean error handling:** Handles missing arguments via `argparse` and nonexistent files using `sys.exit(1)` and `try/except FileNotFoundError` instead of crashing with a traceback.
 
 ## Requirements
 
@@ -19,47 +20,48 @@ Built from scratch using only the Python standard library – no external depend
 
 ## Usage
 
-```bash
-python3 analyzer.py <path-to-log-file>
-```
+python3 analyzer.py <path-to-log-file> [--threshold N] [--json]
 
-### Example
+### Examples
 
-```bash
-python3 analyzer.py sample_auth.log
-```
+python3 analyzer.py tests/sample_auth.log
+python3 analyzer.py tests/sample_auth.log --threshold 5
+python3 analyzer.py tests/sample_auth.log --json
 
-**Example output:**
+**Example text output:**
 
-```text
-ALERT: 203.0.113.42 has 5 failed login attempts!
-Normal: 203.0.113.46 has only 1 failed login attempt(s).
-```
+ALERT: 192.168.1.10 has 4 failed login attempts!
+Normal: 10.0.0.5 has only 1 failed login attempt(s).
+
+**Example JSON output (`--json`):**
+
+{
+  "threshold": 3,
+  "failed_counts": {
+    "192.168.1.10": 4,
+    "10.0.0.5": 1
+  }
+}
 
 **Error handling examples:**
 
-```bash
 python3 analyzer.py
-# -> Error: Please provide a log file.
-# -> Usage: python3 analyzer.py <filename>
+# -> usage: analyzer.py [-h] [--threshold THRESHOLD] [--json] logfile
+# -> analyzer.py: error: the following arguments are required: logfile
 
 python3 analyzer.py missing.log
 # -> Error: The file 'missing.log' was not found.
-```
 
 ## Current Limitations
 
-This is an intentionally simple v1 learning project:
 - Expects standard `sshd` log formatting where the IP address sits at position `-4` from the end of a split line.
-- Threshold is currently defined in the script (`threshold = 3`).
-- `.log` files are ignored by `.gitignore` by default, so you should provide your own test log file (or create a small `sample_auth.log`).
+- `.log` files are ignored by `.gitignore` by default, so sample fixtures like `tests/sample_auth.log` require an explicit exception (e.g., `!tests/sample_auth.log`) or `git add -f`.
 
 ## Roadmap
 
-- Add `argparse` support (e.g., `--threshold` and `--help`)
 - Support more SSH log variants (e.g., `invalid user` entries)
-- Add optional JSON/CSV report export
-- Write basic unit tests
+- Add CSV report export and file output options
+- Expand automated tests (e.g., `pytest` / `unittest`)
 
 ---
 
