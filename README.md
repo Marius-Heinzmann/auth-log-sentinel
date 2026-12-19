@@ -20,21 +20,28 @@ Built from scratch using only the Python standard library – no external depend
 
 ## Usage
 
+```bash
 python3 analyzer.py <path-to-log-file> [--threshold N] [--json]
+```
 
 ### Examples
 
+```bash
 python3 analyzer.py tests/sample_auth.log
 python3 analyzer.py tests/sample_auth.log --threshold 5
 python3 analyzer.py tests/sample_auth.log --json
+```
 
 **Example text output:**
 
+```text
 ALERT: 192.168.1.10 has 4 failed login attempts!
 Normal: 10.0.0.5 has only 1 failed login attempt(s).
+```
 
 **Example JSON output (`--json`):**
 
+```json
 {
   "threshold": 3,
   "failed_counts": {
@@ -42,15 +49,18 @@ Normal: 10.0.0.5 has only 1 failed login attempt(s).
     "10.0.0.5": 1
   }
 }
+```
 
 **Error handling examples:**
 
+```text
 python3 analyzer.py
-# -> usage: analyzer.py [-h] [--threshold THRESHOLD] [--json] logfile
-# -> analyzer.py: error: the following arguments are required: logfile
+-> usage: analyzer.py [-h] [--threshold THRESHOLD] [--json] logfile
+-> analyzer.py: error: the following arguments are required: logfile
 
 python3 analyzer.py missing.log
-# -> Error: The file 'missing.log' was not found.
+-> Error: The file 'missing.log' was not found.
+```
 
 ## Current Limitations
 
