@@ -27,7 +27,7 @@ try:
                         failed_counts[ip] = 1
 
 
-    if args.json:                                                                    # Output structured JSON for automation/pipelines
+    if args.json:                                                                    # JSON output for pipelines
         json_dump = {"threshold": args.threshold, "failed_counts": failed_counts}
         print(json.dumps(json_dump, indent=2))
     else:
