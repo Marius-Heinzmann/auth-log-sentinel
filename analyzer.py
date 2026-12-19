@@ -1,31 +1,31 @@
 import sys
 
-if len(sys.argv) < 2:                                                       # Ueberprüft ob eine datei mit uebergeben worden ist
-    print("Fehler. Bitte Log-Datei mit angeben.")
-    print("Verwendung: python3 analyzer.py <dateiname>")
+if len(sys.argv) < 2:                                                            # Check if a log file argument was provided
+    print("Error: Please provide a log file.")
+    print("Usage: python3 analyzer.py <filename>")
     sys.exit(1)
 
-dateiname = sys.argv[1]
-zaehler = {}                                                                # Legt ein Dictionary an um Es mit den IP und den fehlgrschlagenen Versuchen zu fuellen
-schwellenwert = 3               
+filename = sys.argv[1]
+failed_counts = {}                                                               # Store IP addresses and their failed login counts
+threshold = 3               
 
 try:
-    with open(dateiname, "r") as datei:                                     # Liest log Datei ein
-        for zeile in datei:                                                 # Geht duch jede zeile in der Datei
-            if "Failed password" in zeile:                                  # Sucht in der zeile, ob der Versuch fehlgeschalgen ist
-                woerter = zeile.split()                                     # Teilt die zeile in einzelne woerter auf
-                ip = woerter[-4]                                            # Zwischenspeichert die ip unter der variable ip
-                if ip in zaehler:                                           # Wenn ip schon in dem Dictionary forhanden ist zsehlt es um 1 hoch wenn nicht wird sie hinzugefuegt
-                    zaehler[ip] += 1
+    with open(filename, "r") as lof_file:                                        # Read the log file
+        for line in lof_file:                                                    # Loop through each line in the file
+            if "Failed password" in line:                                        # Check if the line indicates a failed login attempt
+                parts = line.split()                                             # Split the line into individual words
+                ip = parts[-4]                                                   # Extract the IP address
+                if ip in failed_counts:                                          # Increment the count if the IP exists, otherwise initialize it to 1
+                    failed_counts[ip] += 1
                 else:
-                    zaehler[ip] = 1
+                    failed_counts[ip] = 1
 
-    for ip, anzahl in zaehler.items():                                      # Geht über das Dictionary und gibt aus wie oft ein Fehlversuch vorgekommen ist
-        if anzahl >= schwellenwert:
-            print(f"ALARM: {ip} hat {anzahl} Fehlversuche!")
+    for ip, count in failed_counts.items():                                      # Print summary of failed login attempts per IP
+        if count >= threshold:
+            print(f"ALERT: {ip} has {count} failed login attempts!")
         else:
-            print(f"Unaufaellig: {ip} hat nur {anzahl} Fehlversuche.")        
+            print(f"Normal: {ip} has only {count} failed login attempt(s).")        
 
-except FileNotFoundError:                                                   # Faengt fehlereingabe ab
-    print(f"Fehler: Die Datei '{dateiname}' wurde nicht gefunden.")
+except FileNotFoundError:                                                        # Handle missing log file error
+    print(f"Error: The file '{filename}' was not found.")
     sys.exit(1)                
