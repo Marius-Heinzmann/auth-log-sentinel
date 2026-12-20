@@ -21,7 +21,14 @@ Built from scratch using only the Python standard library – no external depend
 ## Usage
 
 ```bash
-python3 analyzer.py <path-to-log-file> [--threshold N] [--json]
+# Default run (alert threshold: 3)
+python3 analyzer.py tests/sample_auth.log
+
+# Custom alert threshold
+python3 analyzer.py tests/sample_auth.log --threshold 5
+
+# Structured JSON output (e.g., for scripts or pipelines)
+python3 analyzer.py tests/sample_auth.log --json
 ```
 
 ### Examples
