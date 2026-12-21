@@ -1,6 +1,6 @@
 # auth-log-sentinel
 
-![Run Tests](https://github.com/Marius-Nachname/auth-log-sentinel/actions/workflows/tests.yml/badge.svg)
+![Run Tests](https://github.com/Marius-Heinzmann/auth-log-sentinel/actions/workflows/tests.yml/badge.svg)
 
 A lightweight Python CLI tool that scans Linux SSH authentication logs (`auth.log`) for repeated failed login attempts and flags suspicious IP addresses.
 
