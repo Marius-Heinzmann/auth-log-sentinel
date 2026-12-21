@@ -18,7 +18,7 @@ Built from scratch using only the Python standard library for runtime – no ext
 ## Requirements
 
 - Python 3.x (no external packages required to run `analyzer.py`)
-- `pytest` (optional, for running the unit test suite)
+- `pytest` (optional, for running the test suite)
 
 ## Usage
 
@@ -30,14 +30,6 @@ python3 analyzer.py tests/sample_auth.log
 python3 analyzer.py tests/sample_auth.log --threshold 5
 
 # Structured JSON output (e.g., for scripts or pipelines)
-python3 analyzer.py tests/sample_auth.log --json
-```
-
-### Examples
-
-```bash
-python3 analyzer.py tests/sample_auth.log
-python3 analyzer.py tests/sample_auth.log --threshold 5
 python3 analyzer.py tests/sample_auth.log --json
 ```
 
@@ -73,18 +65,25 @@ python3 analyzer.py missing.log
 
 ## Testing
 
-Run the unit tests from the repository root:
+Set up a local virtual environment and run the test suite from the repository root:
 
 ```bash
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install --upgrade pip pytest
 pytest -v
 ```
 
-Current `tests/test_analyzer.py` coverage focuses on `count_failed_logins`:
-- Grouping failed attempts by IPv4 address while ignoring non-matching lines
-- Empty input (`[]`)
-- Lines without matching `"Failed password"` entries
-- `"Failed password"` lines without an IPv4 address (e.g., IPv6 or unknown host)
-- Single-pass consumption of generators/iterators
+GitHub Actions automatically runs `pytest -v` on pushes and pull requests to `main`.
+
+Current `tests/test_analyzer.py` coverage includes:
+- `count_failed_logins()`: grouping failed attempts by IPv4 address, empty input (`[]`), non-matching lines, missing IPv4 addresses, and single-pass generator/iterator consumption
+- `main()`: missing file exit code (`SystemExit(1)`), `--threshold` text output, and `--json` output
+
+## Releases
+
+- `v0.3.0` – Added CLI tests for `main()` covering missing files, `--threshold` text output, and JSON output.
+- `v0.2.0` – Refactored log parsing, added `pytest` suite, configured GitHub Actions CI, and fixed the status badge.
 
 ## Current Limitations
 
@@ -94,7 +93,6 @@ Current `tests/test_analyzer.py` coverage focuses on `count_failed_logins`:
 ## Roadmap
 
 - Support more SSH log variants (e.g., `invalid user` entries)
-- Add CLI tests for `main()` (`--threshold`, `--json`, missing file exit code)
 - Add CSV report export and file output options
 
 ---
