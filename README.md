@@ -2,7 +2,7 @@
 
 A lightweight Python CLI tool that scans Linux SSH authentication logs (`auth.log`) for repeated failed login attempts and flags suspicious IP addresses.
 
-Built from scratch using only the Python standard library – no external dependencies, no AI-generated boilerplate.
+Built from scratch using only the Python standard library for runtime – no external runtime dependencies, no AI-generated boilerplate.
 
 ## Features
 
@@ -15,8 +15,8 @@ Built from scratch using only the Python standard library – no external depend
 
 ## Requirements
 
-- Python 3.x
-- No external packages required
+- Python 3.x (no external packages required to run `analyzer.py`)
+- `pytest` (optional, for running the unit test suite)
 
 ## Usage
 
@@ -69,16 +69,31 @@ python3 analyzer.py missing.log
 -> Error: The file 'missing.log' was not found.
 ```
 
+## Testing
+
+Run the unit tests from the repository root:
+
+```bash
+pytest -v
+```
+
+Current `tests/test_analyzer.py` coverage focuses on `count_failed_logins`:
+- Grouping failed attempts by IPv4 address while ignoring non-matching lines
+- Empty input (`[]`)
+- Lines without matching `"Failed password"` entries
+- `"Failed password"` lines without an IPv4 address (e.g., IPv6 or unknown host)
+- Single-pass consumption of generators/iterators
+
 ## Current Limitations
 
-- Extracts the first IPv4 match per `"Failed password"` line via regex (no strict octet-range validation or IPv6 support yet).
+- Extracts the first IPv4 match per `"Failed password"` line via `IPV4_PATTERN` (no strict `0–255` octet validation or IPv6 support yet).
 - `.log` files are ignored by `.gitignore`, so sample fixtures like `tests/sample_auth.log` require an explicit exception (e.g., `!tests/sample_auth.log`) or `git add -f`.
 
 ## Roadmap
 
 - Support more SSH log variants (e.g., `invalid user` entries)
+- Add CLI tests for `main()` (`--threshold`, `--json`, missing file exit code)
 - Add CSV report export and file output options
-- Expand automated tests (e.g., `pytest` / `unittest`)
 
 ---
 
