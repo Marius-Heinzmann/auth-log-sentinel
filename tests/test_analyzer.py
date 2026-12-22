@@ -3,6 +3,7 @@ from analyzer import main
 import sys
 import pytest
 import json
+import csv
 
 def test_count_failed_logins_groups_by_ip():
     lines = [
@@ -126,3 +127,30 @@ def test_count_failed_logins_invalid_user():
         "192.168.1.10": 2,
         "10.0.0.5": 1,
     }
+
+def test_main_csv_output(tmp_path, monkeypatch):
+    log_file = tmp_path / "sample.log"
+    log_file.write_text(
+        "Dec 22 14:10:01 server sshd[101]: Failed password for root from 192.168.1.10 port 51235 ssh2\n"
+        "Dec 22 14:10:05 server sshd[102]: Invalid user admin from 192.168.1.10 port 51236\n"
+        "Dec 22 14:10:09 server sshd[103]: Failed password for guest from 10.0.0.5 port 44321 ssh2\n",
+        encoding="utf-8",
+    )
+    csv_file = tmp_path / "report.csv"
+
+    monkeypatch.setattr(
+        sys,
+        "argv",
+        ["analyzer.py", str(log_file), "--threshold", "2", "--csv", str(csv_file)],
+    )
+
+    main()
+
+    with open(csv_file, mode="r", encoding="utf-8", newline="") as f:
+        rows = list(csv.reader(f))
+
+    assert rows == [
+        ["ip", "failed_attempts", "threshold", "alert"],
+        ["192.168.1.10", "2", "2", "True"],
+        ["10.0.0.5", "1", "2", "False"],
+    ]

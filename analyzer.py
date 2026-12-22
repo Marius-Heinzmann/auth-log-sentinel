@@ -2,11 +2,19 @@ import argparse
 import sys
 import json 
 import re
-
-
-
+import csv
                                                                      
-IPV4_PATTERN = re.compile(r"\b(?:\d{1,3}\.){3}\d{1,3}\b")         
+IPV4_PATTERN = re.compile(r"\b(?:\d{1,3}\.){3}\d{1,3}\b")    
+
+def write_csv_report(output_path: str, failed_counts: dict[str, int], threshold: int) -> None:
+    # Write one row per IP with explicit headers for downstream tools.
+    with open(output_path, mode="w", encoding="utf-8", newline="") as csv_file:
+        writer = csv.writer(csv_file)
+        writer.writerow(["ip", "failed_attempts", "threshold", "alert"])
+
+        for ip, count in failed_counts.items():
+            is_alert = count >= threshold
+            writer.writerow([ip, count, threshold, is_alert])
 
 def count_failed_logins(log_lines):
 
@@ -31,12 +39,22 @@ def main():
     parser.add_argument("logfile", help="Path to the auth log file")
     parser.add_argument("--threshold", type=int, default=3, help="Failed login alert threshold")
     parser.add_argument("--json", action="store_true", help="Output results as JSON")
+    parser.add_argument("--csv", type=str, default=None, help="Export the analysis results to a CSV file at the given path.",
+)
     args = parser.parse_args()
 
     try:
         with open(args.logfile, "r", encoding="utf-8") as log_file:                                       
             failed_counts = count_failed_logins(log_file)
-
+            
+        if args.csv:
+            try:
+                write_csv_report(args.csv, failed_counts, args.threshold)
+            except OSError as exc:
+                print(f"Error: Could not write CSV file '{args.csv}': {exc}", file=sys.stderr)
+                sys.exit(1)
+            return
+        
         if args.json:                                                                    # JSON output for pipelines
             json_dump = {"threshold": args.threshold, "failed_counts": failed_counts}
             print(json.dumps(json_dump, indent=2))
