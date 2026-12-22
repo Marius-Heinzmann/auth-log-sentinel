@@ -109,3 +109,20 @@ def test_main_json_output(tmp_path, monkeypatch, capsys):
 
     assert payload["failed_counts"]["192.168.1.10"] == 2
     assert "threshold" in payload
+
+
+def test_count_failed_logins_invalid_user():
+    # Mix standard failed attempts, invalid user lines, and unrelated SSH entries.
+    lines = [
+        "Dec 22 14:10:01 server sshd[101]: Failed password for root from 192.168.1.10 port 51235 ssh2",
+        "Dec 22 14:10:05 server sshd[102]: Failed password for invalid user admin from 192.168.1.10 port 51236 ssh2",
+        "Dec 22 14:10:09 server sshd[103]: Invalid user deploy from 10.0.0.5 port 44321",
+        "Dec 22 14:10:12 server sshd[104]: Accepted publickey for marius from 10.0.0.9 port 50000 ssh2",
+    ]
+
+    result = count_failed_logins(lines)
+
+    assert result == {
+        "192.168.1.10": 2,
+        "10.0.0.5": 1,
+    }

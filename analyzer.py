@@ -12,8 +12,9 @@ def count_failed_logins(log_lines):
 
     failed_counts = {}                                                          # Store IP addresses and their failed login counts  
 
-    for line in log_lines:                                                       
-        if "Failed password" in line:                                              # Check if the line indicates a failed login attempt                                                                            
+    for line in log_lines:            
+        normalized_line = line.lower()                                           
+        if "failed password" in normalized_line or "invalid user" in normalized_line:                                              # Check if the line indicates a failed login attempt                                                                            
             match = IPV4_PATTERN.search(line)                                   # Looks for an ipv4 address                                                                      
             if match:
                 ip = match.group(0)                                              # Extract the IP address
